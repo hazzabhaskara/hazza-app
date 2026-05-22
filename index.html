@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistem Akuntansi berbasis web modern untuk mengolah data Excel dan hasil copy-paste secara lokal dan aman.">
+    <title>AcuAcc - Sistem Akuntansi Modern</title>
+    
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS (xlsx) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo-glow"></div>
+                <i data-lucide="wallet" class="brand-icon"></i>
+                <span class="brand-name">AcuAcc</span>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="#dashboard" class="menu-item active" id="btn-dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#import" class="menu-item" id="btn-import">
+                    <i data-lucide="file-input"></i>
+                    <span>Import Data</span>
+                </a>
+                <a href="#ledger" class="menu-item" id="btn-ledger">
+                    <i data-lucide="receipt"></i>
+                    <span>Jurnal Umum</span>
+                </a>
+                <a href="#reports" class="menu-item" id="btn-reports">
+                    <i data-lucide="trending-up"></i>
+                    <span>Laporan</span>
+                </a>
+                <a href="#gcloud" class="menu-item" id="btn-gcloud">
+                    <i data-lucide="cloud"></i>
+                    <span>Google Cloud</span>
+                </a>
+            </nav>
+            
+            <div class="user-info">
+                <i data-lucide="user" class="avatar-icon"></i>
+                <div class="user-details">
+                    <span class="username">Hazza</span>
+                    <span class="role">Administrator</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <div class="header-title">
+                    <h1 id="page-title">Ringkasan Keuangan</h1>
+                    <p id="page-subtitle">Tinjauan cepat dan grafik performa keuangan Anda.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="active-project-tag">
+                        <i data-lucide="folder-git-2"></i>
+                        <span>Project: gen-lang-client-0584884612</span>
+                    </div>
+                    <button class="btn btn-secondary" id="btn-reset-data">
+                        <i data-lucide="rotate-ccw"></i>
+                        <span>Reset Data</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Tab Content -->
+            <section id="section-dashboard" class="tab-content active">
+                <!-- Stat Cards Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card revenue">
+                        <div class="stat-icon-wrapper">
+                            <i data-lucide="arrow-up-right"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-label">Total Pemasukan</span>
+                            <h2 class="stat-value" id="card-revenue">Rp 0</h2>
+                            <span class="stat-subtext" id="sub-revenue">0 transaksi terdaftar</span>
+                        </div>
+                    </div>
+                    <div class="stat-card expense">
+                        <div class="stat-icon-wrapper">
+                            <i data-lucide="arrow-down-left"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-label">Total Pengeluaran</span>
+                            <h2 class="stat-value" id="card-expense">Rp 0</h2>
+                            <span class="stat-subtext" id="sub-expense">0 transaksi terdaftar</span>
+                        </div>
+                    </div>
+                    <div class="stat-card profit">
+                        <div class="stat-icon-wrapper">
+                            <i data-lucide="activity"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-label">Laba Bersih</span>
+                            <h2 class="stat-value" id="card-net-profit">Rp 0</h2>
+                            <span class="stat-subtext" id="sub-net-profit">Margin bersih: 0%</span>
+                        </div>
+                    </div>
+                    <div class="stat-card balance">
+                        <div class="stat-icon-wrapper">
+                            <i data-lucide="scale"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-label">Kas & Bank</span>
+                            <h2 class="stat-value" id="card-balance">Rp 0</h2>
+                            <span class="stat-subtext" id="sub-balance">Status neraca seimbang</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Area -->
+                <div class="charts-row">
+                    <div class="chart-container main-chart-card">
+                        <h3>Tren Bulanan Pemasukan vs Pengeluaran</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="monthlyTrendChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container side-chart-card">
+                        <h3>Proporsi Pengeluaran per Kategori</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="categoryExpenseChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Import Tab Content -->
+            <section id="section-import" class="tab-content">
+                <div class="import-layout">
+                    <div class="import-options">
+                        <!-- Option A: File Drop -->
+                        <div class="import-card" id="excel-drop-zone">
+                            <i data-lucide="file-spreadsheet" class="import-icon"></i>
+                            <h3>Unggah Berkas Excel / CSV</h3>
+                            <p>Tarik & lepas file Excel Anda (.xlsx, .xls, .csv) di sini, atau klik tombol untuk memilih.</p>
+                            <input type="file" id="file-uploader" accept=".xlsx, .xls, .csv" style="display: none;">
+                            <button class="btn btn-primary" onclick="document.getElementById('file-uploader').click()">
+                                <i data-lucide="upload"></i>
+                                <span>Pilih Berkas Excel</span>
+                            </button>
+                        </div>
+
+                        <!-- Option B: Copy Paste -->
+                        <div class="import-card">
+                            <i data-lucide="clipboard" class="import-icon"></i>
+                            <h3>Copy-Paste dari Website Kantor</h3>
+                            <p>Salin (Copy) tabel atau data dari web kantor Anda, kemudian tempelkan (Paste) di kolom bawah ini.</p>
+                            <textarea id="paste-area" class="form-control" placeholder="Tempelkan data di sini... (Contoh: salin baris tabel dari web lalu tekan Ctrl+V)"></textarea>
+                            <div class="paste-actions">
+                                <button class="btn btn-primary" id="btn-parse-paste">
+                                    <i data-lucide="play"></i>
+                                    <span>Proses Data Tempel</span>
+                                </button>
+                                <button class="btn btn-secondary" id="btn-clear-paste">Hapus</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Import Preview -->
+                    <div class="preview-card" id="import-preview-section" style="display: none;">
+                        <div class="preview-header">
+                            <h3>Pratinjau Hasil Impor (<span id="preview-count">0</span> baris terdeteksi)</h3>
+                            <div class="preview-actions">
+                                <button class="btn btn-success" id="btn-save-import">
+                                    <i data-lucide="check-circle-2"></i>
+                                    <span>Simpan ke Jurnal Umum</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table" id="preview-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tanggal</th>
+                                        <th>Kategori</th>
+                                        <th>Keterangan</th>
+                                        <th>Debit (Masuk)</th>
+                                        <th>Kredit (Keluar)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Ledger Tab Content -->
+            <section id="section-ledger" class="tab-content">
+                <div class="ledger-header-row">
+                    <div class="filters">
+                        <div class="search-input-wrapper">
+                            <i data-lucide="search"></i>
+                            <input type="text" id="ledger-search" placeholder="Cari deskripsi...">
+                        </div>
+                        <select id="ledger-filter-category" class="form-control-select">
+                            <option value="">Semua Kategori</option>
+                            <option value="Pendapatan">Pendapatan</option>
+                            <option value="Biaya Operasional">Biaya Operasional</option>
+                            <option value="Biaya Gaji">Biaya Gaji</option>
+                            <option value="Aset Tetap">Aset Tetap</option>
+                            <option value="Pajak">Pajak</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" id="btn-add-transaction">
+                        <i data-lucide="plus"></i>
+                        <span>Tambah Transaksi Manual</span>
+                    </button>
+                </div>
+
+                <!-- Manual Transaction Form Modal/Box (Collapsible) -->
+                <div class="transaction-form-card" id="manual-form-wrapper" style="display: none;">
+                    <h3 id="form-title">Tambah Transaksi Baru</h3>
+                    <form id="transaction-form">
+                        <input type="hidden" id="edit-index" value="-1">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="tx-date">Tanggal</label>
+                                <input type="date" id="tx-date" required class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="tx-category">Kategori</label>
+                                <select id="tx-category" required class="form-control">
+                                    <option value="Pendapatan">Pendapatan</option>
+                                    <option value="Biaya Operasional">Biaya Operasional</option>
+                                    <option value="Biaya Gaji">Biaya Gaji</option>
+                                    <option value="Aset Tetap">Aset Tetap</option>
+                                    <option value="Pajak">Pajak</option>
+                                    <option value="Lainnya">Lainnya</option>
+                                </select>
+                            </div>
+                            <div class="form-group large">
+                                <label for="tx-desc">Deskripsi / Keterangan</label>
+                                <input type="text" id="tx-desc" required placeholder="Contoh: Pembayaran invoice #02" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="tx-debit">Debit (Pemasukan)</label>
+                                <input type="number" id="tx-debit" min="0" value="0" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="tx-credit">Kredit (Pengeluaran)</label>
+                                <input type="number" id="tx-credit" min="0" value="0" class="form-control">
+                            </div>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="submit" class="btn btn-primary" id="btn-submit-form">Simpan</button>
+                            <button type="button" class="btn btn-secondary" id="btn-cancel-form">Batal</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Ledger Table -->
+                <div class="table-card">
+                    <div class="table-responsive">
+                        <table class="data-table" id="ledger-table">
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Kategori</th>
+                                    <th>Deskripsi</th>
+                                    <th class="text-right">Debit (Masuk)</th>
+                                    <th class="text-right">Kredit (Keluar)</th>
+                                    <th class="text-center" style="width: 120px;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Dinamis lewat JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reports Tab Content -->
+            <section id="section-reports" class="tab-content">
+                <div class="report-controls">
+                    <h3>Pilih Jenis Laporan Keuangan</h3>
+                    <div class="report-buttons">
+                        <button class="btn btn-secondary active" id="btn-report-pl">Laba Rugi (Profit & Loss)</button>
+                        <button class="btn btn-secondary" id="btn-report-bs">Neraca Saldo (Balance Sheet)</button>
+                        <button class="btn btn-success" id="btn-export-excel">
+                            <i data-lucide="download"></i>
+                            <span>Ekspor Excel (.xlsx)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Profit and Loss Statement -->
+                <div class="report-card-wrapper" id="report-pl-section">
+                    <div class="report-title-card">
+                        <h2>Laporan Laba Rugi</h2>
+                        <span id="pl-date-range">Periode Aktif</span>
+                    </div>
+                    <table class="report-table">
+                        <tbody>
+                            <tr class="section-header">
+                                <td colspan="2">PANDAPATAN / REVENUE</td>
+                            </tr>
+                            <tr>
+                                <td>Pendapatan Usaha</td>
+                                <td class="text-right" id="pl-revenue">Rp 0</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td>TOTAL PENDAPATAN</td>
+                                <td class="text-right" id="pl-total-revenue">Rp 0</td>
+                            </tr>
+
+                            <tr class="section-header">
+                                <td colspan="2">BIAYA-BIAYA / EXPENSES</td>
+                            </tr>
+                            <tr>
+                                <td>Biaya Operasional</td>
+                                <td class="text-right text-red" id="pl-exp-ops">Rp 0</td>
+                            </tr>
+                            <tr>
+                                <td>Biaya Gaji Karyawan</td>
+                                <td class="text-right text-red" id="pl-exp-salary">Rp 0</td>
+                            </tr>
+                            <tr>
+                                <td>Biaya Pajak</td>
+                                <td class="text-right text-red" id="pl-exp-tax">Rp 0</td>
+                            </tr>
+                            <tr>
+                                <td>Biaya Lain-lain</td>
+                                <td class="text-right text-red" id="pl-exp-others">Rp 0</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td>TOTAL BIAYA</td>
+                                <td class="text-right text-red" id="pl-total-expenses">Rp 0</td>
+                            </tr>
+
+                            <tr class="net-profit-row">
+                                <td>LABA (RUGI) BERSIH</td>
+                                <td class="text-right" id="pl-net-profit">Rp 0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Balance Sheet -->
+                <div class="report-card-wrapper" id="report-bs-section" style="display: none;">
+                    <div class="report-title-card">
+                        <h2>Laporan Neraca</h2>
+                        <span id="bs-date-range">Periode Aktif</span>
+                    </div>
+                    <table class="report-table">
+                        <tbody>
+                            <tr class="section-header">
+                                <td colspan="2">ASET / ASSETS</td>
+                            </tr>
+                            <tr>
+                                <td>Kas dan Setara Kas (Kas & Bank)</td>
+                                <td class="text-right" id="bs-cash">Rp 0</td>
+                            </tr>
+                            <tr>
+                                <td>Aset Tetap (Peralatan, Inventaris, dll.)</td>
+                                <td class="text-right" id="bs-fixed-assets">Rp 0</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td>TOTAL ASET</td>
+                                <td class="text-right" id="bs-total-assets">Rp 0</td>
+                            </tr>
+
+                            <tr class="section-header">
+                                <td colspan="2">KEWAJIBAN & EKUITAS / LIABILITIES & EQUITY</td>
+                            </tr>
+                            <tr>
+                                <td>Kewajiban / Hutang</td>
+                                <td class="text-right" id="bs-liabilities">Rp 0</td>
+                            </tr>
+                            <tr>
+                                <td>Modal Awal / Ekuitas Pemilik</td>
+                                <td class="text-right" id="bs-equity">Rp 0</td>
+                            </tr>
+                            <tr>
+                                <td>Laba Ditahan / Laba Berjalan</td>
+                                <td class="text-right" id="bs-retained-earnings">Rp 0</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td>TOTAL KEWAJIBAN & EKUITAS</td>
+                                <td class="text-right" id="bs-total-liabilities-equity">Rp 0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Google Cloud Deployment Tab Content -->
+            <section id="section-gcloud" class="tab-content">
+                <div class="gcloud-card">
+                    <div class="cloud-icon-header">
+                        <i data-lucide="cloud-lightning" class="cloud-glow-icon"></i>
+                        <h2>Penyebaran Web ke Google Cloud</h2>
+                        <p>Aplikasi ini sepenuhnya statis (HTML, CSS, JS), yang berarti Anda dapat menayangkannya ke internet secara global menggunakan Google Cloud Storage!</p>
+                    </div>
+
+                    <div class="gcloud-steps">
+                        <h3>Langkah-langkah Otorisasi dan Deployment:</h3>
+                        <div class="step-list">
+                            <div class="step-item">
+                                <div class="step-number">1</div>
+                                <div class="step-body">
+                                    <h4>Otorisasi CLI Selesai</h4>
+                                    <p>Akun Anda <strong>hazzabhaskara@gmail.com</strong> telah diotorisasi dengan aman menggunakan CLI pada server backend lokal ini.</p>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="step-number">2</div>
+                                <div class="step-body">
+                                    <h4>Membuat Bucket Cloud Storage</h4>
+                                    <p>Sebuah ember data (Bucket) akan dibuat di Google Cloud Storage untuk menaruh file-file web ini agar bisa diakses publik.</p>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="step-number">3</div>
+                                <div class="step-body">
+                                    <h4>Unggah File Sekali Klik</h4>
+                                    <p>Dengan mengklik tombol deployment di bawah, skrip `deploy.sh` akan dijalankan menggunakan gcloud CLI untuk mengunggah proyek ini dan membuatnya langsung *live* di internet.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="gcloud-actions">
+                        <div class="input-group">
+                            <label for="gcloud-bucket-name">Nama Bucket Cloud Storage (Harus unik secara global)</label>
+                            <input type="text" id="gcloud-bucket-name" class="form-control" placeholder="Contoh: acuacc-hazza-app">
+                        </div>
+                        <button class="btn btn-success btn-large" id="btn-deploy-now">
+                            <i data-lucide="cloud-upload"></i>
+                            <span>Deploy Aplikasi Ke Google Cloud</span>
+                        </button>
+                    </div>
+
+                    <!-- Console logs output from deploy -->
+                    <div class="deploy-console-card" id="deploy-console-wrapper" style="display: none;">
+                        <h3>Console Log Deployment</h3>
+                        <pre id="deploy-console-output">Menunggu instruksi...</pre>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Script utama -->
+    <script src="app.js"></script>
+</body>
+</html>
